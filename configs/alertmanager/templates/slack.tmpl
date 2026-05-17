@@ -1,0 +1,22 @@
+{{ define "slack.color" }}
+  {{ if eq .Status "firing" }}
+    {{ if eq (index .Alerts 0).Labels.severity "critical" }}danger{{ else }}warning{{ end }}
+  {{ else }}good{{ end }}
+{{ end }}
+
+{{ define "slack.title" }}
+{{ if eq .Status "firing" }}🔴{{ else }}✅{{ end }} [{{ .Status | toUpper }}] {{ (index .Alerts 0).Labels.alertname }}
+{{ end }}
+
+{{ define "slack.text" }}
+{{ range .Alerts }}
+*Alert:* {{ .Labels.alertname }}
+*Severity:* {{ .Labels.severity }}
+*Status:* {{ $.Status }}
+*Host:* {{ .Labels.instance | default "N/A" }}
+*Description:* {{ .Annotations.description }}
+*Summary:* {{ .Annotations.summary }}
+*Dashboard:* {{ .Annotations.dashboard | default "N/A" }}
+*Runbook:* {{ .Annotations.runbook | default "N/A" }}
+{{ end }}
+{{ end }}

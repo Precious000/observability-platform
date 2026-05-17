@@ -1,0 +1,79 @@
+groups:
+  - name: infrastructure
+    rules:
+      - alert: CPUHighWarning
+        expr: 100 - (avg by(instance) (rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 80
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High CPU on {{ $labels.instance }}"
+          description: "CPU is {{ $value | printf \"%.1f\" }}%"
+          runbook: "https://github.com/YOUR_REPO/runbooks/cpu-high.md"
+          dashboard: "http://YOUR_IP:3000/d/node-exporter"
+
+      - alert: CPUHighCritical
+        expr: 100 - (avg by(instance) (rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 90
+        for: 10m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Critical CPU on {{ $labels.instance }}"
+          description: "CPU is {{ $value | printf \"%.1f\" }}%"
+          runbook: "https://github.com/YOUR_REPO/runbooks/cpu-high.md"
+          dashboard: "http://YOUR_IP:3000/d/node-exporter"
+
+      - alert: MemoryHighWarning
+        expr: (1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) * 100 > 80
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High memory on {{ $labels.instance }}"
+          description: "Memory is {{ $value | printf \"%.1f\" }}%"
+          runbook: "https://github.com/YOUR_REPO/runbooks/memory-high.md"
+          dashboard: "http://YOUR_IP:3000/d/node-exporter"
+
+      - alert: MemoryHighCritical
+        expr: (1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) * 100 > 90
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Critical memory on {{ $labels.instance }}"
+          description: "Memory is {{ $value | printf \"%.1f\" }}%"
+          runbook: "https://github.com/YOUR_REPO/runbooks/memory-high.md"
+          dashboard: "http://YOUR_IP:3000/d/node-exporter"
+
+      - alert: DiskHighWarning
+        expr: (1 - (node_filesystem_avail_bytes{fstype!="tmpfs"} / node_filesystem_size_bytes{fstype!="tmpfs"})) * 100 > 75
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High disk on {{ $labels.instance }}"
+          description: "Disk is {{ $value | printf \"%.1f\" }}%"
+          runbook: "https://github.com/YOUR_REPO/runbooks/disk-high.md"
+          dashboard: "http://YOUR_IP:3000/d/node-exporter"
+
+      - alert: DiskHighCritical
+        expr: (1 - (node_filesystem_avail_bytes{fstype!="tmpfs"} / node_filesystem_size_bytes{fstype!="tmpfs"})) * 100 > 90
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Critical disk on {{ $labels.instance }}"
+          description: "Disk is {{ $value | printf \"%.1f\" }}%"
+          runbook: "https://github.com/YOUR_REPO/runbooks/disk-high.md"
+          dashboard: "http://YOUR_IP:3000/d/node-exporter"
+
+      - alert: ServerDown
+        expr: probe_success{job="blackbox-http"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Service down: {{ $labels.instance }}"
+          description: "Blackbox probe failing for {{ $labels.instance }}"
+          runbook: "https://github.com/YOUR_REPO/runbooks/server-down.md"
+          dashboard: "http://YOUR_IP:3000/d/blackbox"

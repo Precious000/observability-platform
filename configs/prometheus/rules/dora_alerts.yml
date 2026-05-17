@@ -1,0 +1,17 @@
+groups:
+  - name: dora_metrics
+    rules:
+      - alert: HighChangeFailureRate
+        expr: |
+          (
+            sum(increase(deployments_failed_total[7d])) /
+            sum(increase(deployments_total[7d]))
+          ) > 0.15
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Change Failure Rate above 15%"
+          description: "CFR is {{ $value | printf \"%.1f\" }}%"
+          runbook: "https://github.com/YOUR_REPO/runbooks/high-cfr.md"
+          dashboard: "http://YOUR_IP:3000/d/dora"

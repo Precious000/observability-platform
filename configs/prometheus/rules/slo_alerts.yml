@@ -1,0 +1,41 @@
+groups:
+  - name: slo_burn_rate
+    rules:
+      - record: job:http_requests_total:rate5m
+        expr: sum(rate(http_requests_total[5m]))
+
+      - record: job:http_errors_total:rate5m
+        expr: sum(rate(http_requests_total{status=~"5.."}[5m]))
+
+      - record: job:availability_sli:ratio_rate5m
+        expr: 1 - (job:http_errors_total:rate5m / job:http_requests_total:rate5m)
+
+      - record: job:latency_sli:ratio_rate5m
+        expr: |
+          sum(rate(http_request_duration_seconds_bucket{le="0.5"}[5m]))
+          /
+          sum(rate(http_request_duration_seconds_count[5m]))
+
+      - alert: SLOFastBurn
+        expr: (1 - job:availability_sli:ratio_rate5m) > (14.4 * (1 - 0.995))
+        for: 2m
+        labels:
+          severity: critical
+          slo: availability
+        annotations:
+          summary: "SLO Fast Burn — error budget burning at 14.4x"
+          description: "Error rate {{ $value | printf \"%.4f\" }} — act immediately"
+          runbook: "https://github.com/YOUR_REPO/runbooks/slo-fast-burn.md"
+          dashboard: "http://YOUR_IP:3000/d/slo"
+
+      - alert: SLOSlowBurn
+        expr: (1 - job:availability_sli:ratio_rate5m) > (5 * (1 - 0.995))
+        for: 15m
+        labels:
+          severity: warning
+          slo: availability
+        annotations:
+          summary: "SLO Slow Burn — error budget degrading"
+          description: "Error rate {{ $value | printf \"%.4f\" }} — investigate soon"
+          runbook: "https://github.com/YOUR_REPO/runbooks/slo-slow-burn.md"
+          dashboard: "http://YOUR_IP:3000/d/slo"
